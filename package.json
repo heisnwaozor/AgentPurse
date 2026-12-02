@@ -1,0 +1,29 @@
+{
+  "name": "agentpurse",
+  "version": "1.0.0",
+  "description": "On-Chain Spending Guard for AI Agents on HSK Chain",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "typecheck": "tsc --noEmit",
+    "deploy:hsk": "hardhat run scripts/deploy.ts --network hskMainnet",
+    "demo:local": "hardhat run scripts/demo-local.ts",
+    "owner": "ts-node scripts/owner-actions.ts",
+    "dashboard:dev": "npm --prefix dashboard run dev",
+    "dashboard:build": "npm --prefix dashboard run build"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^6.1.2",
+    "@types/chai": "^4.3.20",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.0.0",
+    "dotenv": "^16.4.7",
+    "hardhat": "^2.30.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.7.3"
+  },
+  "dependencies": {
+    "ethers": "^6.17.0",
+    "viem": "^2.58.8"
+  }
+}

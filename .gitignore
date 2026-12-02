@@ -1,0 +1,11 @@
+node_modules
+dashboard/node_modules
+dashboard/dist
+.env
+cache
+artifacts
+typechain-types
+dist
+coverage
+coverage.json
+*.tsbuildinfo
