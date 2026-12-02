@@ -6,10 +6,13 @@ import {
   AlertTriangle,
   ArrowDownToLine,
   ArrowUpRight,
+  Bell,
   Bot,
   Check,
   CheckCircle2,
+  ChevronDown,
   Copy,
+  Menu,
   Moon,
   RefreshCw,
   ShieldCheck,
@@ -25,6 +28,15 @@ import FluidOrb from "@/components/ui/fluid-orb";
 import AnimatedCounter from "@/components/ui/animated-counter";
 import NotificationBell from "@/components/ui/notification-bell";
 import AiStatus from "@/components/ui/ai-status";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   AGENT_PURSE_ABI,
   ERC20_ABI,
@@ -609,8 +621,8 @@ export default function App() {
       {/* Main Responsive Container */}
       <div className="relative mx-auto w-full max-w-7xl 2xl:max-w-[1440px] px-3.5 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
         {/* Top Bar */}
-        <header className="flex flex-col gap-4 border-b border-orange-100 pb-4 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between sm:pb-5">
-          <div className="flex min-w-0 items-start gap-3 sm:items-center">
+        <header className="flex items-start justify-between gap-3 border-b border-orange-100 pb-4 dark:border-white/10 sm:items-center sm:pb-5">
+          <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center">
             <AgentSpyLogo className="size-10 shrink-0 rounded-xl shadow-md shadow-orange-500/25" />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
@@ -627,7 +639,90 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end sm:gap-2.5">
+          {/* Mobile & Tablet Dropdown Menu (< 1024px) */}
+          <div className="flex shrink-0 items-center lg:hidden">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Open navigation menu"
+                  className="relative inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-orange-200/80 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 shadow-sm transition hover:border-orange-400 hover:bg-orange-50 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-orange-500/40 dark:hover:bg-zinc-800"
+                >
+                  <Menu className="size-4 text-orange-500" />
+                  <span className="hidden min-[380px]:inline">Menu</span>
+                  {pendingRequests.length > 0 && (
+                    <span className="grid size-5 place-items-center rounded-full bg-orange-500 font-mono text-[10px] font-bold text-white">
+                      {pendingRequests.length}
+                    </span>
+                  )}
+                  <ChevronDown className="size-3.5 text-zinc-400" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" sideOffset={8} className="w-60">
+                <DropdownMenuLabel className="px-3 py-1.5 text-[11px] font-semibold tracking-wider text-zinc-400 uppercase dark:text-zinc-500">
+                  Mode
+                </DropdownMenuLabel>
+                <DropdownMenuGroup>
+                  <DropdownMenuItem onSelect={() => handleModeSwitch("sandbox")}>
+                    <Sparkles className="size-4 text-orange-500" />
+                    <span className="flex-1">Sandbox</span>
+                    {mode === "sandbox" && <Check className="size-4 text-orange-500" />}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => handleModeSwitch("live")}>
+                    <Activity className="size-4 text-orange-500" />
+                    <span className="flex-1">Live Chain</span>
+                    {mode === "live" && <Check className="size-4 text-orange-500" />}
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+
+                <DropdownMenuSeparator />
+
+                <DropdownMenuGroup>
+                  <DropdownMenuItem
+                    onSelect={() =>
+                      setTheme((prev) => (prev === "light" ? "dark" : "light"))
+                    }
+                  >
+                    {theme === "dark" ? (
+                      <Sun className="size-4 text-orange-400" />
+                    ) : (
+                      <Moon className="size-4 text-orange-500" />
+                    )}
+                    <span>
+                      {theme === "dark" ? "Light Mode" : "Dark Mode"}
+                    </span>
+                  </DropdownMenuItem>
+
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      setQueueFilter("pending");
+                      queueRef.current?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                  >
+                    <Bell className="size-4 text-orange-500" />
+                    <span className="flex-1">Pending Requests</span>
+                    <span className="rounded-full bg-orange-100 px-2 py-0.5 font-mono text-[10px] font-bold text-orange-700 dark:bg-orange-500/20 dark:text-orange-300">
+                      {pendingRequests.length}
+                    </span>
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+
+                <DropdownMenuSeparator />
+
+                <DropdownMenuItem onSelect={() => void connectWallet()}>
+                  <Wallet className="size-4 text-orange-500" />
+                  <span className="truncate font-mono">
+                    {walletAddress
+                      ? `${shortAddress(walletAddress)}${chainId ? ` (${chainId})` : ""}`
+                      : "Connect Wallet"}
+                  </span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+
+          {/* Desktop Inline Controls (>= 1024px) */}
+          <div className="hidden flex-wrap items-center justify-end gap-2.5 lg:flex">
             {/* Sandbox / Live Mode Switcher */}
             <div className="flex items-center rounded-xl border border-orange-200/80 bg-orange-50/60 p-1 dark:border-white/10 dark:bg-zinc-900">
               <button
