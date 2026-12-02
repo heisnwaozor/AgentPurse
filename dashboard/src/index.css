@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -11,5 +13,11 @@
     background-color: #fffdfb;
     color: #18181b;
     overflow-x: hidden;
+  }
+
+  html.dark,
+  html.dark body {
+    background-color: #09090b;
+    color: #f4f4f5;
   }
 }

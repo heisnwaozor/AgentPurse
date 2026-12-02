@@ -10,14 +10,17 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  Moon,
   RefreshCw,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
+  Sun,
   Wallet,
   XCircle,
 } from "lucide-react";
 
+import AgentSpyLogo from "@/components/AgentSpyLogo";
 import FluidOrb from "@/components/ui/fluid-orb";
 import AnimatedCounter from "@/components/ui/animated-counter";
 import NotificationBell from "@/components/ui/notification-bell";
@@ -38,6 +41,7 @@ import {
 type AppMode = "sandbox" | "live";
 type ActionTab = "owner" | "guard";
 type QueueFilter = "pending" | "all";
+type ThemeMode = "light" | "dark";
 
 interface ToastItem {
   id: number;
@@ -63,6 +67,23 @@ function formatTimeAgo(unixSec: number): string {
 }
 
 export default function App() {
+  const [theme, setTheme] = useState<ThemeMode>(() => {
+    try {
+      return localStorage.getItem("agentpurse-theme") === "dark" ? "dark" : "light";
+    } catch {
+      return "light";
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    try {
+      localStorage.setItem("agentpurse-theme", theme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme]);
+
   const [mode, setMode] = useState<AppMode>("sandbox");
   const [snapshot, setSnapshot] = useState<PurseSnapshot>(() =>
     createInitialSandboxSnapshot()
@@ -127,7 +148,6 @@ export default function App() {
   const sameOwnerAndAgent =
     snapshot.ownerAddress.toLowerCase() === snapshot.agentAddress.toLowerCase();
 
-  // Dynamic Rare UI FluidOrb + AiStatus mapping in Orange & White palette
   const guardStatus = useMemo(() => {
     if (busyAction) {
       return {
@@ -135,7 +155,8 @@ export default function App() {
         orbColor: "#FB923C",
         detail: busyAction,
         badge: "Syncing",
-        badgeClass: "border-orange-300 bg-orange-50 text-orange-700",
+        badgeClass:
+          "border-orange-300 bg-orange-50 text-orange-700 dark:border-orange-500/30 dark:bg-orange-500/15 dark:text-orange-300",
       };
     }
     if (snapshot.remainingDaily <= 0 || snapshot.balance <= 0) {
@@ -147,7 +168,8 @@ export default function App() {
             ? "Purse balance empty"
             : "0.00 daily allowance left",
         badge: "Blocked",
-        badgeClass: "border-red-200 bg-red-50 text-red-700",
+        badgeClass:
+          "border-red-200 bg-red-50 text-red-700 dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-300",
       };
     }
     if (pendingRequests.length > 0) {
@@ -156,7 +178,8 @@ export default function App() {
         orbColor: "#EA580C",
         detail: `${pendingRequests.length} request${pendingRequests.length > 1 ? "s" : ""} awaiting owner`,
         badge: "Review",
-        badgeClass: "border-amber-300 bg-amber-50 text-amber-800",
+        badgeClass:
+          "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300",
       };
     }
     return {
@@ -164,7 +187,8 @@ export default function App() {
       orbColor: "#F75001",
       detail: `${snapshot.remainingDaily.toFixed(2)} ${snapshot.tokenSymbol} daily left`,
       badge: "Enforcing",
-      badgeClass: "border-orange-200 bg-orange-50 text-orange-700",
+      badgeClass:
+        "border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-500/30 dark:bg-orange-500/15 dark:text-orange-300",
     };
   }, [busyAction, snapshot, pendingRequests.length]);
 
@@ -195,7 +219,6 @@ export default function App() {
     [purseInput, rpcUrl, pushToast, syncInputsFromSnapshot]
   );
 
-  // Track wallet account/chain updates if MetaMask/EIP-1193 is present
   useEffect(() => {
     const eth = window.ethereum;
     if (!eth?.on) return;
@@ -282,7 +305,7 @@ export default function App() {
     }
   };
 
-  // ---------- Owner Actions (Sandbox + Live) ----------
+  /* Owner Actions (Sandbox and Live) */
 
   const handleFund = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -449,7 +472,7 @@ export default function App() {
     }
   };
 
-  // ---------- Agent Guard Simulation / Live Check ----------
+  /* Agent Guard Simulation / Live Check */
 
   const handleGuardTest = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -517,7 +540,6 @@ export default function App() {
       return;
     }
 
-    // Live Mode: check canSpend on-chain
     setBusyAction("Checking on-chain canSpend()");
     try {
       const provider = new ethers.JsonRpcProvider(rpcUrl);
@@ -538,18 +560,18 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#fffdfb] text-zinc-900">
-      {/* MotionSites-inspired Orange & White atmospheric radial backdrop + subtle grid */}
+    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#fffdfb] text-zinc-900 transition-colors duration-200 dark:bg-[#09090b] dark:text-zinc-100">
+      {/* Atmospheric radial backdrop and subtle grid */}
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_80%_45%_at_50%_-12%,rgba(249,115,22,0.14),transparent_65%),radial-gradient(ellipse_45%_35%_at_90%_12%,rgba(251,146,60,0.10),transparent_60%)]"
+        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_80%_45%_at_50%_-12%,rgba(249,115,22,0.14),transparent_65%),radial-gradient(ellipse_45%_35%_at_90%_12%,rgba(251,146,60,0.10),transparent_60%)] dark:bg-[radial-gradient(ellipse_80%_45%_at_50%_-12%,rgba(249,115,22,0.16),transparent_65%),radial-gradient(ellipse_45%_35%_at_90%_12%,rgba(234,88,12,0.10),transparent_60%)]"
       />
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-0 bg-[linear-gradient(to_right,rgba(249,115,22,0.045)_1px,transparent_1px),linear-gradient(to_bottom,rgba(249,115,22,0.045)_1px,transparent_1px)] bg-[size:48px_48px]"
+        className="pointer-events-none fixed inset-0 bg-[linear-gradient(to_right,rgba(249,115,22,0.045)_1px,transparent_1px),linear-gradient(to_bottom,rgba(249,115,22,0.045)_1px,transparent_1px)] bg-[size:48px_48px] dark:bg-[linear-gradient(to_right,rgba(249,115,22,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(249,115,22,0.05)_1px,transparent_1px)]"
       />
 
-      {/* Floating Toasts (responsive mobile bottom-bar -> desktop bottom-right) */}
+      {/* Floating Toasts */}
       <div className="pointer-events-none fixed inset-x-3 bottom-3 z-50 flex flex-col gap-2 sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-96">
         <AnimatePresence>
           {toasts.map((t) => (
@@ -558,7 +580,7 @@ export default function App() {
               initial={{ opacity: 0, y: 16, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.96 }}
-              className="pointer-events-auto flex items-start gap-3 rounded-xl border border-orange-200/80 bg-white/95 p-3.5 shadow-xl shadow-orange-950/10 backdrop-blur-xl"
+              className="pointer-events-auto flex items-start gap-3 rounded-xl border border-orange-200/80 bg-white/95 p-3.5 shadow-xl shadow-orange-950/10 backdrop-blur-xl dark:border-orange-500/25 dark:bg-zinc-900/95 dark:shadow-black/50"
             >
               {t.tone === "success" && (
                 <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-orange-500" />
@@ -570,9 +592,11 @@ export default function App() {
                 <XCircle className="mt-0.5 size-4 shrink-0 text-red-500" />
               )}
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-zinc-900">{t.title}</p>
+                <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                  {t.title}
+                </p>
                 {t.detail && (
-                  <p className="mt-0.5 truncate font-mono text-xs text-zinc-500">
+                  <p className="mt-0.5 truncate font-mono text-xs text-zinc-500 dark:text-zinc-400">
                     {t.detail}
                   </p>
                 )}
@@ -582,24 +606,22 @@ export default function App() {
         </AnimatePresence>
       </div>
 
-      {/* Main Responsive Container: phones -> tablets -> laptops -> big/ultrawide screens */}
+      {/* Main Responsive Container */}
       <div className="relative mx-auto w-full max-w-7xl 2xl:max-w-[1440px] px-3.5 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
         {/* Top Bar */}
-        <header className="flex flex-col gap-4 border-b border-orange-100 pb-4 sm:flex-row sm:items-center sm:justify-between sm:pb-5">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="grid size-10 shrink-0 place-items-center rounded-xl border border-orange-200 bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow-md shadow-orange-500/25">
-              <ShieldCheck className="size-5" />
-            </div>
-            <div className="min-w-0">
+        <header className="flex flex-col gap-4 border-b border-orange-100 pb-4 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between sm:pb-5">
+          <div className="flex min-w-0 items-start gap-3 sm:items-center">
+            <AgentSpyLogo className="size-10 shrink-0 rounded-xl shadow-md shadow-orange-500/25" />
+            <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-lg font-bold tracking-tight text-zinc-950 sm:text-xl">
+                <h1 className="text-lg font-bold tracking-tight text-zinc-950 dark:text-white sm:text-xl">
                   AgentPurse
                 </h1>
-                <span className="rounded-full border border-orange-200 bg-orange-50 px-2 py-0.5 font-mono text-[11px] font-medium text-orange-700">
+                <span className="rounded-full border border-orange-200 bg-orange-50 px-2 py-0.5 font-mono text-[11px] font-medium text-orange-700 dark:border-orange-500/30 dark:bg-orange-500/15 dark:text-orange-300">
                   HSK • 177
                 </span>
               </div>
-              <p className="truncate text-xs text-zinc-500">
+              <p className="mt-0.5 text-xs leading-snug text-zinc-600 dark:text-zinc-400">
                 Non-bypassable on-chain spending guard for AI agents
               </p>
             </div>
@@ -607,14 +629,14 @@ export default function App() {
 
           <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end sm:gap-2.5">
             {/* Sandbox / Live Mode Switcher */}
-            <div className="flex items-center rounded-xl border border-orange-200/80 bg-orange-50/60 p-1">
+            <div className="flex items-center rounded-xl border border-orange-200/80 bg-orange-50/60 p-1 dark:border-white/10 dark:bg-zinc-900">
               <button
                 type="button"
                 onClick={() => handleModeSwitch("sandbox")}
                 className={`min-h-[34px] rounded-lg px-3 py-1 text-xs font-semibold transition ${
                   mode === "sandbox"
-                    ? "bg-white text-orange-600 shadow-sm ring-1 ring-orange-200/70"
-                    : "text-zinc-600 hover:text-zinc-900"
+                    ? "bg-white text-orange-600 shadow-sm ring-1 ring-orange-200/70 dark:bg-zinc-800 dark:text-orange-400 dark:ring-orange-500/30"
+                    : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
                 }`}
               >
                 Sandbox
@@ -625,7 +647,7 @@ export default function App() {
                 className={`min-h-[34px] rounded-lg px-3 py-1 text-xs font-semibold transition ${
                   mode === "live"
                     ? "bg-orange-500 text-white shadow-sm"
-                    : "text-zinc-600 hover:text-zinc-900"
+                    : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
                 }`}
               >
                 Live Chain
@@ -633,12 +655,23 @@ export default function App() {
             </div>
 
             <div className="flex items-center gap-2">
+              {/* Light / Dark Theme Toggle */}
+              <button
+                type="button"
+                onClick={() => setTheme((prev) => (prev === "light" ? "dark" : "light"))}
+                aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+                title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+                className="grid size-10 shrink-0 place-items-center rounded-full border border-orange-200/80 bg-white text-zinc-700 shadow-sm transition hover:border-orange-400 hover:bg-orange-50 hover:text-orange-600 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-orange-500/40 dark:hover:bg-zinc-800 dark:hover:text-orange-400"
+              >
+                {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
+              </button>
+
               {/* Rare UI NotificationBell */}
               <NotificationBell
                 count={pendingRequests.length}
                 color="orange"
                 size={40}
-                className="border border-orange-200/80 bg-white text-zinc-600 shadow-sm hover:bg-orange-50 hover:text-orange-600"
+                className="border border-orange-200/80 bg-white text-zinc-600 shadow-sm hover:bg-orange-50 hover:text-orange-600 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
                 title="Jump to pending approval requests"
                 onClick={() => {
                   setQueueFilter("pending");
@@ -649,7 +682,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={connectWallet}
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-orange-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-900 shadow-sm transition hover:border-orange-400 hover:bg-orange-50"
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-orange-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-900 shadow-sm transition hover:border-orange-400 hover:bg-orange-50 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-orange-500/40 dark:hover:bg-zinc-800"
               >
                 <Wallet className="size-3.5 shrink-0 text-orange-500" />
                 {walletAddress ? (
@@ -673,13 +706,13 @@ export default function App() {
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
-              className="mt-4 flex flex-col items-start justify-between gap-2.5 rounded-2xl border border-orange-200/80 bg-orange-50/70 px-4 py-3 text-xs text-orange-900 sm:flex-row sm:items-center"
+              className="mt-4 flex flex-col items-start justify-between gap-2.5 rounded-2xl border border-orange-200/80 bg-orange-50/70 px-4 py-3 text-xs text-orange-900 dark:border-orange-500/25 dark:bg-orange-500/10 dark:text-orange-200 sm:flex-row sm:items-center"
             >
               <div className="flex items-start gap-2 sm:items-center">
                 <Sparkles className="mt-0.5 size-4 shrink-0 text-orange-500 sm:mt-0" />
                 <span>
-                  <strong>Interactive Sandbox Mode</strong> — mirrors{" "}
-                  <code className="rounded bg-white/80 px-1 py-0.5 font-mono text-orange-700 ring-1 ring-orange-200/60">
+                  <strong>Interactive Sandbox Mode:</strong> mirrors{" "}
+                  <code className="rounded bg-white/80 px-1 py-0.5 font-mono text-orange-700 ring-1 ring-orange-200/60 dark:bg-zinc-900 dark:text-orange-300 dark:ring-orange-500/30">
                     AgentPurse.sol
                   </code>{" "}
                   limits locally. Switch to <strong>Live Chain</strong> after deploying to
@@ -694,7 +727,7 @@ export default function App() {
                   syncInputsFromSnapshot(next);
                   pushToast("success", "Sandbox reset");
                 }}
-                className="inline-flex min-h-[32px] shrink-0 items-center gap-1.5 rounded-lg border border-orange-300 bg-white px-3 py-1 text-[11px] font-semibold text-orange-700 shadow-xs transition hover:bg-orange-100/70"
+                className="inline-flex min-h-[32px] shrink-0 items-center gap-1.5 rounded-lg border border-orange-300 bg-white px-3 py-1 text-[11px] font-semibold text-orange-700 shadow-xs transition hover:bg-orange-100/70 dark:border-orange-500/30 dark:bg-zinc-900 dark:text-orange-300 dark:hover:bg-orange-500/20"
               >
                 <RefreshCw className="size-3" />
                 Reset Demo
@@ -706,19 +739,19 @@ export default function App() {
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
-              className="mt-4 grid grid-cols-1 gap-2.5 rounded-2xl border border-orange-200/80 bg-white p-3.5 shadow-sm md:grid-cols-[1fr_220px_auto]"
+              className="mt-4 grid grid-cols-1 gap-2.5 rounded-2xl border border-orange-200/80 bg-white p-3.5 shadow-sm dark:border-white/10 dark:bg-zinc-950 md:grid-cols-[1fr_220px_auto]"
             >
               <input
                 type="text"
                 value={purseInput}
                 onChange={(e) => setPurseInput(e.target.value)}
                 placeholder="Deployed AgentPurse Address (0x...)"
-                className="min-w-0 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 font-mono text-base text-zinc-900 placeholder:text-zinc-400 focus:border-orange-500 focus:bg-white focus:outline-none sm:py-2 sm:text-xs"
+                className="min-w-0 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 font-mono text-base text-zinc-900 placeholder:text-zinc-400 focus:border-orange-500 focus:bg-white focus:outline-none dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:bg-zinc-900 sm:py-2 sm:text-xs"
               />
               <select
                 value={rpcUrl}
                 onChange={(e) => setRpcUrl(e.target.value)}
-                className="min-w-0 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 text-base text-zinc-800 focus:border-orange-500 focus:bg-white focus:outline-none sm:py-2 sm:text-xs"
+                className="min-w-0 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 text-base text-zinc-800 focus:border-orange-500 focus:bg-white focus:outline-none dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-200 dark:focus:bg-zinc-900 sm:py-2 sm:text-xs"
               >
                 <option value={HSK_MAINNET.rpcUrl}>HSK Mainnet (Chain 177)</option>
                 <option value={LOCAL_HARDHAT.rpcUrl}>Hardhat Local (31337)</option>
@@ -736,12 +769,12 @@ export default function App() {
           )}
         </AnimatePresence>
 
-        {/* Hero Telemetry Grid: Responsive across 320px phones, tablets, laptops & big screens */}
+        {/* Hero Telemetry Grid */}
         <section className="mt-5 grid grid-cols-1 gap-5 lg:mt-6 lg:grid-cols-[340px_1fr] xl:grid-cols-[380px_1fr] 2xl:grid-cols-[410px_1fr]">
           {/* Guard Core Card */}
-          <div className="relative flex min-w-0 flex-col items-center justify-between overflow-hidden rounded-2xl border border-orange-200/70 bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04),0_16px_40px_-16px_rgba(249,115,22,0.18)] sm:p-6">
+          <div className="relative flex min-w-0 flex-col items-center justify-between overflow-hidden rounded-2xl border border-orange-200/70 bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04),0_16px_40px_-16px_rgba(249,115,22,0.18)] dark:border-white/10 dark:bg-zinc-950/85 dark:shadow-black/40 sm:p-6">
             <div className="flex w-full items-center justify-between gap-2">
-              <span className="font-mono text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
+              <span className="font-mono text-[11px] font-semibold tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
                 Guard Core
               </span>
               <span
@@ -760,7 +793,7 @@ export default function App() {
               <FluidOrb
                 size={148}
                 color={guardStatus.orbColor}
-                className="ring-1 ring-orange-200/70 shadow-xl shadow-orange-500/15"
+                className="shadow-xl shadow-orange-500/15 ring-1 ring-orange-200/70 dark:ring-white/15"
               />
             </div>
 
@@ -771,17 +804,17 @@ export default function App() {
                   states={GUARD_STATES}
                   detail={guardStatus.detail}
                   timer={false}
-                  className="text-zinc-900"
+                  className="text-zinc-900 dark:text-zinc-100"
                 />
               </div>
 
-              <div className="space-y-2 rounded-xl border border-orange-100 bg-orange-50/40 p-3 text-xs">
+              <div className="space-y-2 rounded-xl border border-orange-100 bg-orange-50/40 p-3 text-xs dark:border-white/[0.07] dark:bg-white/[0.03]">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-zinc-500">Owner</span>
+                  <span className="text-zinc-500 dark:text-zinc-400">Owner</span>
                   <button
                     type="button"
                     onClick={() => handleCopy("owner", snapshot.ownerAddress)}
-                    className="inline-flex min-w-0 items-center gap-1.5 font-mono font-medium text-zinc-800 hover:text-orange-600"
+                    className="inline-flex min-w-0 items-center gap-1.5 font-mono font-medium text-zinc-800 hover:text-orange-600 dark:text-zinc-200 dark:hover:text-orange-400"
                   >
                     <span className="truncate">{shortAddress(snapshot.ownerAddress)}</span>
                     {copiedKey === "owner" ? (
@@ -792,11 +825,11 @@ export default function App() {
                   </button>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-zinc-500">Agent EOA</span>
+                  <span className="text-zinc-500 dark:text-zinc-400">Agent EOA</span>
                   <button
                     type="button"
                     onClick={() => handleCopy("agent", snapshot.agentAddress)}
-                    className="inline-flex min-w-0 items-center gap-1.5 font-mono font-medium text-zinc-800 hover:text-orange-600"
+                    className="inline-flex min-w-0 items-center gap-1.5 font-mono font-medium text-zinc-800 hover:text-orange-600 dark:text-zinc-200 dark:hover:text-orange-400"
                   >
                     <span className="truncate">{shortAddress(snapshot.agentAddress)}</span>
                     {copiedKey === "agent" ? (
@@ -809,9 +842,9 @@ export default function App() {
               </div>
 
               {sameOwnerAndAgent && (
-                <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[11px] text-red-700">
+                <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[11px] text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
                   <AlertTriangle className="size-3.5 shrink-0 text-red-500" />
-                  <span>Owner and Agent share one address — limits can be overridden.</span>
+                  <span>Owner and Agent share one address. Limits can be overridden.</span>
                 </div>
               )}
             </div>
@@ -819,95 +852,96 @@ export default function App() {
 
           {/* Metrics & Daily Allowance Progress */}
           <div className="flex min-w-0 flex-col justify-between gap-4 sm:gap-5">
-            {/* 1 col on ultra-narrow phones (<420px), 2 cols on phones/tablets, 2x2 or 4 cols on xl+? 2x2 stays balanced alongside Guard Core */}
             <div className="grid grid-cols-1 gap-3.5 min-[420px]:grid-cols-2 sm:gap-4">
-              <div className="min-w-0 rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-xs sm:p-5">
-                <span className="text-xs font-medium text-zinc-500">
+              <div className="min-w-0 rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-zinc-950/85 sm:p-5">
+                <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
                   Purse Vault Balance
                 </span>
                 <div className="mt-2 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
                   <AnimatedCounter
                     value={snapshot.balance}
                     decimals={2}
-                    className="font-mono text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl"
+                    className="font-mono text-2xl font-bold tracking-tight text-zinc-950 dark:text-white sm:text-3xl"
                   />
-                  <span className="font-mono text-xs font-semibold text-orange-600">
+                  <span className="font-mono text-xs font-semibold text-orange-600 dark:text-orange-400">
                     {snapshot.tokenSymbol}
                   </span>
                 </div>
-                <p className="mt-1.5 text-[11px] text-zinc-500">
+                <p className="mt-1.5 text-[11px] text-zinc-500 dark:text-zinc-500">
                   Non-custodial contract balance
                 </p>
               </div>
 
-              <div className="min-w-0 rounded-2xl border border-orange-200/80 bg-gradient-to-br from-white to-orange-50/50 p-4 shadow-xs sm:p-5">
-                <span className="text-xs font-medium text-zinc-500">
+              <div className="min-w-0 rounded-2xl border border-orange-200/80 bg-gradient-to-br from-white to-orange-50/50 p-4 shadow-xs dark:border-orange-500/25 dark:from-zinc-950 dark:to-orange-950/20 sm:p-5">
+                <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
                   Remaining Daily Allowance
                 </span>
                 <div className="mt-2 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
                   <AnimatedCounter
                     value={snapshot.remainingDaily}
                     decimals={2}
-                    className="font-mono text-2xl font-bold tracking-tight text-orange-600 sm:text-3xl"
+                    className="font-mono text-2xl font-bold tracking-tight text-orange-600 dark:text-orange-400 sm:text-3xl"
                   />
-                  <span className="font-mono text-xs text-zinc-500">
+                  <span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
                     / {snapshot.dailyLimit.toFixed(2)} {snapshot.tokenSymbol}
                   </span>
                 </div>
-                <p className="mt-1.5 text-[11px] text-zinc-500">
+                <p className="mt-1.5 text-[11px] text-zinc-500 dark:text-zinc-500">
                   Resets automatically at 00:00 UTC
                 </p>
               </div>
 
-              <div className="min-w-0 rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-xs sm:p-5">
-                <span className="text-xs font-medium text-zinc-500">
+              <div className="min-w-0 rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-zinc-950/85 sm:p-5">
+                <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
                   Hard Per-Tx Limit
                 </span>
                 <div className="mt-2 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
                   <AnimatedCounter
                     value={snapshot.perTxLimit}
                     decimals={2}
-                    className="font-mono text-xl font-bold text-zinc-900 sm:text-2xl"
+                    className="font-mono text-xl font-bold text-zinc-900 dark:text-zinc-100 sm:text-2xl"
                   />
-                  <span className="font-mono text-xs text-zinc-500">
+                  <span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
                     {snapshot.tokenSymbol}
                   </span>
                 </div>
-                <p className="mt-1.5 text-[11px] text-zinc-500">
+                <p className="mt-1.5 text-[11px] text-zinc-500 dark:text-zinc-500">
                   Max single spend or JIT HSP draw
                 </p>
               </div>
 
-              <div className="min-w-0 rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-xs sm:p-5">
-                <span className="text-xs font-medium text-zinc-500">Spent Today</span>
+              <div className="min-w-0 rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-zinc-950/85 sm:p-5">
+                <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                  Spent Today
+                </span>
                 <div className="mt-2 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
                   <AnimatedCounter
                     value={snapshot.spentToday}
                     decimals={2}
-                    className="font-mono text-xl font-bold text-zinc-900 sm:text-2xl"
+                    className="font-mono text-xl font-bold text-zinc-900 dark:text-zinc-100 sm:text-2xl"
                   />
-                  <span className="font-mono text-xs text-zinc-500">
+                  <span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
                     {snapshot.tokenSymbol}
                   </span>
                 </div>
-                <p className="mt-1.5 text-[11px] text-zinc-500">
+                <p className="mt-1.5 text-[11px] text-zinc-500 dark:text-zinc-500">
                   Shared across direct &amp; HSP draws
                 </p>
               </div>
             </div>
 
             {/* Daily Limit Utilization Bar */}
-            <div className="min-w-0 rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-xs sm:p-5">
+            <div className="min-w-0 rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-zinc-950/85 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="flex items-center gap-2 font-semibold text-zinc-800">
+                <span className="flex items-center gap-2 font-semibold text-zinc-800 dark:text-zinc-200">
                   <Activity className="size-3.5 text-orange-500" />
                   Daily Allowance Utilization
                 </span>
-                <span className="font-mono font-medium text-zinc-600">
+                <span className="font-mono font-medium text-zinc-600 dark:text-zinc-400">
                   {dailyPct.toFixed(1)}% used
                 </span>
               </div>
-              <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-orange-100/80 ring-1 ring-orange-200/50">
+              <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-orange-100/80 ring-1 ring-orange-200/50 dark:bg-zinc-900 dark:ring-white/10">
                 <motion.div
                   className={`h-full rounded-full ${
                     dailyPct >= 95
@@ -925,33 +959,33 @@ export default function App() {
           </div>
         </section>
 
-        {/* Bottom Workspace: Approval Queue + Owner/Agent Action Console */}
+        {/* Bottom Workspace */}
         <section className="mt-5 grid grid-cols-1 gap-5 lg:mt-6 lg:grid-cols-[1.2fr_0.8fr] xl:grid-cols-[1.35fr_0.85fr]">
           {/* Approval Queue */}
           <div
             ref={queueRef}
-            className="flex min-w-0 flex-col rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-xs sm:p-6"
+            className="flex min-w-0 flex-col rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-zinc-950/85 sm:p-6"
           >
-            <div className="flex flex-col gap-3 border-b border-zinc-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 border-b border-zinc-100 pb-4 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
-                <h2 className="text-sm font-bold text-zinc-950">
+                <h2 className="text-sm font-bold text-zinc-950 dark:text-white">
                   Owner Approval Queue
                 </h2>
-                <p className="mt-0.5 text-xs text-zinc-500">
+                <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                   Over-limit agent spend requests logged via{" "}
-                  <code className="rounded bg-orange-50 px-1 py-0.5 font-mono text-orange-700">
+                  <code className="rounded bg-orange-50 px-1 py-0.5 font-mono text-orange-700 dark:bg-orange-500/15 dark:text-orange-300">
                     requestSpend()
                   </code>
                 </p>
               </div>
-              <div className="flex w-fit rounded-xl border border-orange-200/80 bg-orange-50/60 p-1 text-xs">
+              <div className="flex w-fit rounded-xl border border-orange-200/80 bg-orange-50/60 p-1 text-xs dark:border-white/10 dark:bg-zinc-900">
                 <button
                   type="button"
                   onClick={() => setQueueFilter("pending")}
                   className={`min-h-[32px] rounded-lg px-3 py-1 font-semibold transition ${
                     queueFilter === "pending"
-                      ? "bg-white text-orange-600 shadow-xs ring-1 ring-orange-200/70"
-                      : "text-zinc-600 hover:text-zinc-900"
+                      ? "bg-white text-orange-600 shadow-xs ring-1 ring-orange-200/70 dark:bg-zinc-800 dark:text-orange-400 dark:ring-orange-500/30"
+                      : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
                   }`}
                 >
                   Pending ({pendingRequests.length})
@@ -961,8 +995,8 @@ export default function App() {
                   onClick={() => setQueueFilter("all")}
                   className={`min-h-[32px] rounded-lg px-3 py-1 font-semibold transition ${
                     queueFilter === "all"
-                      ? "bg-white text-orange-600 shadow-xs ring-1 ring-orange-200/70"
-                      : "text-zinc-600 hover:text-zinc-900"
+                      ? "bg-white text-orange-600 shadow-xs ring-1 ring-orange-200/70 dark:bg-zinc-800 dark:text-orange-400 dark:ring-orange-500/30"
+                      : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
                   }`}
                 >
                   All ({snapshot.requests.length})
@@ -972,15 +1006,15 @@ export default function App() {
 
             <div className="mt-4 flex flex-1 flex-col gap-3">
               {visibleRequests.length === 0 ? (
-                <div className="grid flex-1 place-items-center rounded-xl border border-dashed border-orange-200 bg-orange-50/30 px-4 py-12 text-center">
+                <div className="grid flex-1 place-items-center rounded-xl border border-dashed border-orange-200 bg-orange-50/30 px-4 py-12 text-center dark:border-white/10 dark:bg-white/[0.02]">
                   <div>
                     <ShieldCheck className="mx-auto size-7 text-orange-500/80" />
-                    <p className="mt-2 text-sm font-semibold text-zinc-800">
+                    <p className="mt-2 text-sm font-semibold text-zinc-800 dark:text-zinc-200">
                       {queueFilter === "pending"
                         ? "No pending requests"
                         : "No requests recorded yet"}
                     </p>
-                    <p className="mt-1 text-xs text-zinc-500">
+                    <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
                       Try simulating an over-limit payment in the Guard Simulator.
                     </p>
                   </div>
@@ -994,32 +1028,32 @@ export default function App() {
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, scale: 0.98 }}
-                      className="rounded-xl border border-zinc-200/80 bg-[#fffdfb] p-4 transition hover:border-orange-300/80"
+                      className="rounded-xl border border-zinc-200/80 bg-[#fffdfb] p-4 transition hover:border-orange-300/80 dark:border-white/10 dark:bg-white/[0.02] dark:hover:border-orange-500/40"
                     >
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div className="min-w-0 space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono text-xs font-medium text-zinc-500">
+                            <span className="font-mono text-xs font-medium text-zinc-500 dark:text-zinc-400">
                               #{req.id}
                             </span>
                             <span
                               className={`rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase ${
                                 req.status === "PENDING"
-                                  ? "bg-orange-100 text-orange-700 ring-1 ring-orange-300"
+                                  ? "bg-orange-100 text-orange-700 ring-1 ring-orange-300 dark:bg-orange-500/15 dark:text-orange-300 dark:ring-orange-500/30"
                                   : req.status === "APPROVED"
-                                    ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200"
-                                    : "bg-zinc-100 text-zinc-600 ring-1 ring-zinc-200"
+                                    ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-500/30"
+                                    : "bg-zinc-100 text-zinc-600 ring-1 ring-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:ring-white/10"
                               }`}
                             >
                               {req.status}
                             </span>
-                            <span className="text-[11px] text-zinc-500">
+                            <span className="text-[11px] text-zinc-500 dark:text-zinc-500">
                               {formatTimeAgo(req.createdAt)}
                             </span>
                           </div>
-                          <div className="font-mono text-lg font-bold text-zinc-950">
+                          <div className="font-mono text-lg font-bold text-zinc-950 dark:text-white">
                             {req.amount.toFixed(2)}{" "}
-                            <span className="text-xs font-semibold text-orange-600">
+                            <span className="text-xs font-semibold text-orange-600 dark:text-orange-400">
                               {snapshot.tokenSymbol}
                             </span>
                           </div>
@@ -1031,7 +1065,7 @@ export default function App() {
                               type="button"
                               disabled={!!busyAction}
                               onClick={() => void handleRejectRequest(req)}
-                              className="min-h-[40px] rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 transition hover:border-red-300 hover:bg-red-50 hover:text-red-700 disabled:opacity-40 sm:min-h-[34px] sm:py-1.5"
+                              className="min-h-[40px] rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 transition hover:border-red-300 hover:bg-red-50 hover:text-red-700 disabled:opacity-40 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-red-500/40 dark:hover:bg-red-500/10 dark:hover:text-red-300 sm:min-h-[34px] sm:py-1.5"
                             >
                               Reject
                             </button>
@@ -1047,7 +1081,7 @@ export default function App() {
                         )}
                       </div>
 
-                      <div className="mt-3 flex flex-col gap-1 border-t border-zinc-100 pt-2.5 font-mono text-[11px] text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="mt-3 flex flex-col gap-1 border-t border-zinc-100 pt-2.5 font-mono text-[11px] text-zinc-500 dark:border-white/[0.06] dark:text-zinc-400 sm:flex-row sm:items-center sm:justify-between">
                         <span className="truncate">
                           Merchant: {shortAddress(req.merchant)}
                         </span>
@@ -1063,15 +1097,15 @@ export default function App() {
           </div>
 
           {/* Right Console: Owner Controls & Guard Simulator */}
-          <div className="min-w-0 rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-xs sm:p-6">
-            <div className="grid grid-cols-2 rounded-xl border border-orange-200/80 bg-orange-50/60 p-1">
+          <div className="min-w-0 rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-zinc-950/85 sm:p-6">
+            <div className="grid grid-cols-2 rounded-xl border border-orange-200/80 bg-orange-50/60 p-1 dark:border-white/10 dark:bg-zinc-900">
               <button
                 type="button"
                 onClick={() => setActionTab("owner")}
                 className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-semibold transition ${
                   actionTab === "owner"
-                    ? "bg-white text-orange-600 shadow-xs ring-1 ring-orange-200/70"
-                    : "text-zinc-600 hover:text-zinc-900"
+                    ? "bg-white text-orange-600 shadow-xs ring-1 ring-orange-200/70 dark:bg-zinc-800 dark:text-orange-400 dark:ring-orange-500/30"
+                    : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
                 }`}
               >
                 <SlidersHorizontal className="size-3.5 shrink-0" />
@@ -1082,8 +1116,8 @@ export default function App() {
                 onClick={() => setActionTab("guard")}
                 className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-semibold transition ${
                   actionTab === "guard"
-                    ? "bg-white text-orange-600 shadow-xs ring-1 ring-orange-200/70"
-                    : "text-zinc-600 hover:text-zinc-900"
+                    ? "bg-white text-orange-600 shadow-xs ring-1 ring-orange-200/70 dark:bg-zinc-800 dark:text-orange-400 dark:ring-orange-500/30"
+                    : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
                 }`}
               >
                 <Bot className="size-3.5 shrink-0" />
@@ -1096,7 +1130,7 @@ export default function App() {
                 {/* Fund Purse */}
                 <form onSubmit={handleFund} className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <label className="text-xs font-semibold text-zinc-700">
+                    <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                       Fund Purse ({snapshot.tokenSymbol})
                     </label>
                     <div className="flex gap-1.5">
@@ -1105,7 +1139,7 @@ export default function App() {
                           key={preset}
                           type="button"
                           onClick={() => setFundAmount(preset)}
-                          className="rounded-md border border-orange-200 bg-orange-50 px-2 py-0.5 font-mono text-[11px] font-medium text-orange-700 hover:bg-orange-100"
+                          className="rounded-md border border-orange-200 bg-orange-50 px-2 py-0.5 font-mono text-[11px] font-medium text-orange-700 hover:bg-orange-100 dark:border-orange-500/30 dark:bg-orange-500/15 dark:text-orange-300 dark:hover:bg-orange-500/25"
                         >
                           +{preset}
                         </button>
@@ -1119,7 +1153,7 @@ export default function App() {
                       min="0"
                       value={fundAmount}
                       onChange={(e) => setFundAmount(e.target.value)}
-                      className="min-w-0 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 font-mono text-base text-zinc-900 focus:border-orange-500 focus:bg-white focus:outline-none sm:py-2 sm:text-xs"
+                      className="min-w-0 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 font-mono text-base text-zinc-900 focus:border-orange-500 focus:bg-white focus:outline-none dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:bg-zinc-900 sm:py-2 sm:text-xs"
                     />
                     <button
                       type="submit"
@@ -1135,14 +1169,14 @@ export default function App() {
                 {/* Set Limits */}
                 <form
                   onSubmit={handleUpdateLimits}
-                  className="space-y-2.5 border-t border-zinc-100 pt-4"
+                  className="space-y-2.5 border-t border-zinc-100 pt-4 dark:border-white/10"
                 >
-                  <label className="block text-xs font-semibold text-zinc-700">
+                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                     Spending Limits ({snapshot.tokenSymbol})
                   </label>
                   <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
                     <div>
-                      <span className="mb-1 block text-[11px] text-zinc-500">
+                      <span className="mb-1 block text-[11px] text-zinc-500 dark:text-zinc-400">
                         Per-Tx Cap
                       </span>
                       <input
@@ -1151,11 +1185,11 @@ export default function App() {
                         min="0"
                         value={perTxInput}
                         onChange={(e) => setPerTxInput(e.target.value)}
-                        className="min-w-0 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 font-mono text-base text-zinc-900 focus:border-orange-500 focus:bg-white focus:outline-none sm:py-2 sm:text-xs"
+                        className="min-w-0 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 font-mono text-base text-zinc-900 focus:border-orange-500 focus:bg-white focus:outline-none dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:bg-zinc-900 sm:py-2 sm:text-xs"
                       />
                     </div>
                     <div>
-                      <span className="mb-1 block text-[11px] text-zinc-500">
+                      <span className="mb-1 block text-[11px] text-zinc-500 dark:text-zinc-400">
                         Daily Cap
                       </span>
                       <input
@@ -1164,14 +1198,14 @@ export default function App() {
                         min="0"
                         value={dailyInput}
                         onChange={(e) => setDailyInput(e.target.value)}
-                        className="min-w-0 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 font-mono text-base text-zinc-900 focus:border-orange-500 focus:bg-white focus:outline-none sm:py-2 sm:text-xs"
+                        className="min-w-0 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 font-mono text-base text-zinc-900 focus:border-orange-500 focus:bg-white focus:outline-none dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:bg-zinc-900 sm:py-2 sm:text-xs"
                       />
                     </div>
                   </div>
                   <button
                     type="submit"
                     disabled={!!busyAction}
-                    className="min-h-[42px] w-full rounded-xl border border-orange-200 bg-orange-50 py-2 text-xs font-semibold text-orange-700 transition hover:bg-orange-100 disabled:opacity-40 sm:min-h-[38px]"
+                    className="min-h-[42px] w-full rounded-xl border border-orange-200 bg-orange-50 py-2 text-xs font-semibold text-orange-700 transition hover:bg-orange-100 disabled:opacity-40 dark:border-orange-500/30 dark:bg-orange-500/15 dark:text-orange-300 dark:hover:bg-orange-500/25 sm:min-h-[38px]"
                   >
                     Update On-Chain Limits
                   </button>
@@ -1180,9 +1214,9 @@ export default function App() {
                 {/* Withdraw */}
                 <form
                   onSubmit={handleWithdraw}
-                  className="space-y-2.5 border-t border-zinc-100 pt-4"
+                  className="space-y-2.5 border-t border-zinc-100 pt-4 dark:border-white/10"
                 >
-                  <label className="block text-xs font-semibold text-zinc-700">
+                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                     Withdraw to Owner ({snapshot.tokenSymbol})
                   </label>
                   <div className="flex flex-col gap-2 min-[380px]:flex-row">
@@ -1192,12 +1226,12 @@ export default function App() {
                       min="0"
                       value={withdrawAmount}
                       onChange={(e) => setWithdrawAmount(e.target.value)}
-                      className="min-w-0 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 font-mono text-base text-zinc-900 focus:border-orange-500 focus:bg-white focus:outline-none sm:py-2 sm:text-xs"
+                      className="min-w-0 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 font-mono text-base text-zinc-900 focus:border-orange-500 focus:bg-white focus:outline-none dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:bg-zinc-900 sm:py-2 sm:text-xs"
                     />
                     <button
                       type="submit"
                       disabled={!!busyAction}
-                      className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-semibold text-zinc-800 transition hover:border-orange-300 hover:bg-orange-50 disabled:opacity-40 sm:min-h-[38px]"
+                      className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-semibold text-zinc-800 transition hover:border-orange-300 hover:bg-orange-50 disabled:opacity-40 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-orange-500/40 dark:hover:bg-zinc-800 sm:min-h-[38px]"
                     >
                       <ArrowUpRight className="size-3.5 text-orange-500" />
                       Withdraw
@@ -1208,7 +1242,7 @@ export default function App() {
             ) : (
               <form onSubmit={handleGuardTest} className="mt-5 space-y-3.5">
                 <div>
-                  <span className="mb-1.5 block text-[11px] font-medium text-zinc-500">
+                  <span className="mb-1.5 block text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                     Settlement Mode
                   </span>
                   <div className="grid grid-cols-2 gap-2">
@@ -1219,8 +1253,8 @@ export default function App() {
                         onClick={() => setSimSettlement(m)}
                         className={`rounded-xl border px-3 py-2.5 text-left text-xs transition ${
                           simSettlement === m
-                            ? "border-orange-400 bg-orange-50 text-orange-900 ring-1 ring-orange-200"
-                            : "border-zinc-200 bg-zinc-50/70 text-zinc-600 hover:bg-zinc-100/70"
+                            ? "border-orange-400 bg-orange-50 text-orange-900 ring-1 ring-orange-200 dark:border-orange-500/50 dark:bg-orange-500/15 dark:text-orange-200 dark:ring-orange-500/30"
+                            : "border-zinc-200 bg-zinc-50/70 text-zinc-600 hover:bg-zinc-100/70 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800"
                         }`}
                       >
                         <div className="font-bold uppercase">{m}</div>
@@ -1233,20 +1267,20 @@ export default function App() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[11px] font-medium text-zinc-500">
+                  <label className="mb-1 block text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                     Merchant Address
                   </label>
                   <input
                     type="text"
                     value={simMerchant}
                     onChange={(e) => setSimMerchant(e.target.value)}
-                    className="min-w-0 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 font-mono text-base text-zinc-900 focus:border-orange-500 focus:bg-white focus:outline-none sm:py-2 sm:text-xs"
+                    className="min-w-0 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 font-mono text-base text-zinc-900 focus:border-orange-500 focus:bg-white focus:outline-none dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:bg-zinc-900 sm:py-2 sm:text-xs"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-[11px] font-medium text-zinc-500">
+                    <label className="mb-1 block text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                       Amount ({snapshot.tokenSymbol})
                     </label>
                     <input
@@ -1255,18 +1289,18 @@ export default function App() {
                       min="0"
                       value={simAmount}
                       onChange={(e) => setSimAmount(e.target.value)}
-                      className="min-w-0 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 font-mono text-base text-zinc-900 focus:border-orange-500 focus:bg-white focus:outline-none sm:py-2 sm:text-xs"
+                      className="min-w-0 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 font-mono text-base text-zinc-900 focus:border-orange-500 focus:bg-white focus:outline-none dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:bg-zinc-900 sm:py-2 sm:text-xs"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[11px] font-medium text-zinc-500">
+                    <label className="mb-1 block text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                       Order Ref
                     </label>
                     <input
                       type="text"
                       value={simRef}
                       onChange={(e) => setSimRef(e.target.value)}
-                      className="min-w-0 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 font-mono text-base text-zinc-900 focus:border-orange-500 focus:bg-white focus:outline-none sm:py-2 sm:text-xs"
+                      className="min-w-0 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 font-mono text-base text-zinc-900 focus:border-orange-500 focus:bg-white focus:outline-none dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:bg-zinc-900 sm:py-2 sm:text-xs"
                     />
                   </div>
                 </div>
@@ -1285,8 +1319,8 @@ export default function App() {
                   <div
                     className={`rounded-xl border p-3 text-xs ${
                       lastCheckResult.ok
-                        ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                        : "border-orange-200 bg-orange-50 text-orange-900"
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+                        : "border-orange-200 bg-orange-50 text-orange-900 dark:border-orange-500/30 dark:bg-orange-500/10 dark:text-orange-200"
                     }`}
                   >
                     {lastCheckResult.ok ? (
